@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>E-Commerce Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #18122b, #0f0b1f);
+      color: #e5e7eb;
+      display: flex;
+      height: 100vh;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 240px;
+      background: linear-gradient(180deg, #2a2156, #1b163a);
+      padding: 28px 20px;
+      border-right: 1px solid #2f2a5a;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 40px;
+      text-align: center;
+      color: #c7baff;
+      letter-spacing: 0.5px;
+    }
+
+    .nav a {
+      display: block;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      color: #d1d5f0;
+      text-decoration: none;
+      font-size: 15px;
+      transition: 0.25s;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: rgba(99,102,241,0.18);
+      color: #eef2ff;
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      flex: 1;
+      padding: 36px 44px;
+      overflow-y: auto;
+    }
+
+    .topbar {
+      font-size: 26px;
+      font-weight: 500;
+      margin-bottom: 30px;
+      color: #e0e7ff;
+    }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: linear-gradient(180deg, #18142f, #131027);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 28px;
+      border: 1px solid #26215a;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.55);
+    }
+
+    .card h3 {
+      margin-bottom: 18px;
+      color: #c7baff;
+      font-weight: 500;
+    }
+
+    /* ===== FORM ===== */
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    input {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #2f2a5a;
+      background: #0f0b1f;
+      color: #f9fafb;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #6366f1;
+    }
+
+    .primary-btn {
+      margin-top: 20px;
+      padding: 12px 26px;
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(79,70,229,0.4);
+    }
+
+    /* ===== PRODUCT ROW ===== */
+    .product-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #0f0b1f;
+      border: 1px solid #26215a;
+      margin-top: 14px;
+    }
+
+    .product-row b {
+      font-size: 15px;
+      color: #eef2ff;
+    }
+
+    .muted {
+      color: #9ca3af;
+      font-size: 13px;
+    }
+
+    .actions button {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+      margin-left: 6px;
+      color: white;
+    }
+
+    .edit {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+
+    .delete {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .actions button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="brand">MyStore</div>
+  <div class="nav">
+    <a class="active">Dashboard</a>
+    <a>Products</a>
+    <a>Orders</a>
+    <a>Logout</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">E-Commerce Dashboard</div>
+
+  <!-- FORM CARD -->
+  <div class="card">
+    <h3 id="formTitle">Add Product</h3>
+
+    <div class="inputs">
+      <input id="name" placeholder="Product Name">
+      <input id="price" type="number" placeholder="Price">
+      <input id="category" placeholder="Category">
+    </div>
+
+    <button class="primary-btn" onclick="saveProduct()">Save Product</button>
+  </div>
+
+  <!-- LIST CARD -->
+  <div class="card">
+    <h3>Products (<span id="total">0</span>)</h3>
+    <div id="list"></div>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onValue, remove, update }
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB5dfGJXpLssX0RP2xKnJU3vyMsk6JXuQY",
+  authDomain: "loginpage-c325c.firebaseapp.com",
+  databaseURL: "https://loginpage-c325c-default-rtdb.firebaseio.com",
+  projectId: "loginpage-c325c",
+  storageBucket: "loginpage-c325c.firebasestorage.app",
+  messagingSenderId: "804794510001",
+  appId: "1:804794510001:web:c3509ef0fbfc5acfd9d090"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const productsRef = ref(db, "products");
+
+let editKey = null;
+
+const nameInput = document.getElementById("name");
+const priceInput = document.getElementById("price");
+const categoryInput = document.getElementById("category");
+const formTitle = document.getElementById("formTitle");
+
+window.saveProduct = () => {
+  if (!nameInput.value || !priceInput.value || !categoryInput.value)
+    return alert("Fill all fields");
+
+  if (editKey) {
+    update(ref(db, "products/" + editKey), {
+      name: nameInput.value,
+      price: priceInput.value,
+      category: categoryInput.value
+    });
+    editKey = null;
+    formTitle.innerText = "Add Product";
+  } else {
+    push(productsRef, {
+      name: nameInput.value,
+      price: priceInput.value,
+      category: categoryInput.value
+    });
+  }
+
+  nameInput.value = priceInput.value = categoryInput.value = "";
+};
+
+onValue(productsRef, snap => {
+  list.innerHTML = "";
+  let count = 0;
+
+  snap.forEach(c => {
+    count++;
+    const d = c.val();
+    const k = c.key;
+
+    list.innerHTML += `
+      <div class="product-row">
+        <div>
+          <b>${d.name}</b><br>
+          <span class="muted">₹${d.price} • ${d.category}</span>
+        </div>
+        <div class="actions">
+          <button class="edit" onclick="editProduct('${k}','${d.name}','${d.price}','${d.category}')">Edit</button>
+          <button class="delete" onclick="deleteProduct('${k}')">Delete</button>
+        </div>
+      </div>`;
+  });
+
+  total.innerText = count;
+});
+
+window.editProduct = (k,n,p,c) => {
+  nameInput.value = n;
+  priceInput.value = p;
+  categoryInput.value = c;
+  formTitle.innerText = "Edit Product";
+  editKey = k;
+};
+
+window.deleteProduct = k => remove(ref(db, "products/" + k));
+</script>
+
+</body>
+</html>

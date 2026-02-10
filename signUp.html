@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Signup Page</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #43cea2, #185a9d);
+}
+
+.signup-box {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  width: 330px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+button {
+  width: 90%;
+  padding: 10px;
+  background: #43cea2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+.error { color: red; }
+.success { color: green; }
+</style>
+</head>
+
+<body>
+
+<div class="signup-box">
+  <h2>Create Account</h2>
+
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <input type="password" id="confirm" placeholder="Confirm Password">
+
+  <button onclick="signup()">Sign Up</button>
+
+  <p id="msg"></p>
+
+  <p>Already have an account? <a href="signIn.html">Login</a></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword }
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+// 🔴 Replace with YOUR Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyB5dfGJXpLssX0RP2xKnJU3vyMsk6JXuQY",
+  authDomain: "loginpage-c325c.firebaseapp.com",
+  projectId: "loginpage-c325c",
+  storageBucket: "loginpage-c325c.firebasestorage.app",
+  messagingSenderId: "804794510001",
+  appId: "1:804794510001:web:c3509ef0fbfc5acfd9d090",
+  measurementId: "G-JB33NQ4QST"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+window.signup = function () {
+  let name = document.getElementById("name").value.trim();
+  let email = document.getElementById("email").value.trim();
+  let pass = document.getElementById("password").value.trim();
+  let confirm = document.getElementById("confirm").value.trim();
+  let msg = document.getElementById("msg");
+
+  let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+
+  // Validation
+  if (name === "" || email === "" || pass === "" || confirm === "") {
+    msg.innerText = "All fields required!";
+    msg.className = "error";
+    return;
+  }
+  if (!email.match(emailPattern)) {
+    msg.innerText = "Enter valid email!";
+    msg.className = "error";
+    return;
+  }
+  if (pass.length < 6) {
+    msg.innerText = "Password must be at least 6 characters!";
+    msg.className = "error";
+    return;
+  }
+  if (pass !== confirm) {
+    msg.innerText = "Passwords do not match!";
+    msg.className = "error";
+    return;
+  }
+
+  // Firebase Signup
+  createUserWithEmailAndPassword(auth, email, pass)
+    .then((userCredential) => {
+      msg.innerText = "Account created: " + userCredential.user.email;
+      msg.className = "success";
+    })
+    .catch((error) => {
+      msg.innerText = error.message;
+      msg.className = "error";
+    });
+};
+</script>
+
+</body>
+</html>
